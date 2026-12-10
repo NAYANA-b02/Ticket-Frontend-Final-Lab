@@ -17,21 +17,13 @@ import type {
   TicketStatus,
   User,
 } from '../types/ticket'
+import { formatLocalDateTime, formatSlaDueDate } from '../services/dateUtils'
 
 interface TicketDetailProps {
   ticketId: number
   onBack: () => void
 }
 
-const dateFormatter = new Intl.DateTimeFormat('en', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-})
-
-function formatDate(value: string): string {
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date)
-}
 
 export function TicketDetail({ ticketId, onBack }: TicketDetailProps) {
   const [ticket, setTicket] = useState<Ticket | null>(null)
@@ -242,12 +234,22 @@ export function TicketDetail({ ticketId, onBack }: TicketDetailProps) {
             </div>
             <div>
               <dt>Created</dt>
-              <dd>{formatDate(ticket.created_at)}</dd>
+              <dd>{formatLocalDateTime(ticket.created_at)}</dd>
             </div>
             <div>
               <dt>Updated</dt>
-              <dd>{formatDate(ticket.updated_at)}</dd>
+              <dd>{formatLocalDateTime(ticket.updated_at)}</dd>
             </div>
+            <div>
+              <dt>SLA due date</dt>
+              <dd>{ticket.sla_status === 'unavailable' ? 'SLA unavailable' : formatSlaDueDate(ticket.sla_due_at)}</dd>
+            </div>
+            {ticket.sla_status === 'overdue' && (
+              <div>
+                <dt>SLA status</dt>
+                <dd className="sla-overdue" role="status">Overdue</dd>
+              </div>
+            )}
           </dl>
 
           <div className="status-control">
@@ -300,7 +302,7 @@ export function TicketDetail({ ticketId, onBack }: TicketDetailProps) {
                         {ownerNames.get(comment.user_id) ?? `User #${comment.user_id}`}
                       </strong>
                       <time dateTime={comment.created_at}>
-                        {formatDate(comment.created_at)}
+                        {formatLocalDateTime(comment.created_at)}
                       </time>
                     </div>
                     <p>{comment.content}</p>

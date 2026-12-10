@@ -30,3 +30,10 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## SLA Tracking display
+
+- Ticket details display the SLA due date in the user's local timezone.
+- Legacy tickets display `SLA unavailable` instead of a due date or overdue badge.
+- The dashboard shows Total Tickets, Open Tickets, and Overdue Tickets.
+- Overdue indicators include text in addition to visual styling.

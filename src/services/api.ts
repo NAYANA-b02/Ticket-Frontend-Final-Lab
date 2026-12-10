@@ -47,6 +47,9 @@ export async function apiRequest<T>(
       ...requestOptions,
       headers: {
         Accept: 'application/json, application/problem+json',
+        ...(sessionStorage.getItem('access_token')
+          ? { Authorization: `Bearer ${sessionStorage.getItem('access_token')}` }
+          : {}),
         ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...headers,
       },

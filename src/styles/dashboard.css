@@ -759,3 +759,58 @@ a:focus-visible,
     width: 100%;
   }
 }
+
+.sla-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.sla-summary article {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.sla-summary span {
+  color: #697386;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sla-summary strong {
+  color: #172033;
+  font-size: 24px;
+}
+
+.sla-overdue,
+.sla-unavailable {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.sla-overdue {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 9px;
+  border: 1px solid #efc4c4;
+  border-radius: 999px;
+  color: #9e3030;
+  background: #fff1f1;
+}
+
+.sla-unavailable {
+  color: #697386;
+}
+
+@media (max-width: 600px) {
+  .sla-summary {
+    grid-template-columns: 1fr;
+  }
+}

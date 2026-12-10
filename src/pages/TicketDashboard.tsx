@@ -6,7 +6,9 @@ import { TicketCard } from '../components/TicketCard'
 import { LoadingState } from '../components/LoadingState'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { CreateTicketForm } from '../components/CreateTicketForm'
-import { getTickets, getUsers } from '../services/ticketService'
+import { getSlaSummary, getTickets, getUsers } from '../services/ticketService'
+import { ApiError } from '../services/api'
+import type { SlaSummary } from '../services/ticketService'
 import type {
   Ticket,
   TicketPriority,
@@ -33,11 +35,24 @@ export function TicketDashboard({ onOpenTicket }: TicketDashboardProps) {
   const [usersError, setUsersError] = useState('')
   const [createOpen, setCreateOpen] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
+  const [slaSummary, setSlaSummary] = useState<SlaSummary>({
+    total: 0,
+    open: 0,
+    overdue: 0,
+  })
 
   const ownerNames = useMemo(
     () => new Map(users.map((user) => [user.id, user.name])),
     [users],
   )
+
+  const loadSummary = useCallback(async () => {
+    try {
+      setSlaSummary(await getSlaSummary())
+    } catch {
+      // Keep existing summary counts if summary refresh fails independently.
+    }
+  }, [])
 
   const loadTickets = useCallback(async () => {
     setLoading(true)
@@ -69,7 +84,10 @@ export function TicketDashboard({ onOpenTicket }: TicketDashboardProps) {
         if (active) setUsers(response.items)
       })
       .catch((requestError: unknown) => {
-        if (active) {
+        if (
+          active &&
+          !(requestError instanceof ApiError && requestError.status === 403)
+        ) {
           setUsersError(
             requestError instanceof Error
               ? requestError.message
@@ -84,7 +102,8 @@ export function TicketDashboard({ onOpenTicket }: TicketDashboardProps) {
 
   useEffect(() => {
     void loadTickets()
-  }, [loadTickets])
+    void loadSummary()
+  }, [loadSummary, loadTickets])
 
   const filteredTickets = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase()
@@ -121,6 +140,7 @@ export function TicketDashboard({ onOpenTicket }: TicketDashboardProps) {
       )
       setTickets(response.items)
       setTotal(response.total)
+      await loadSummary()
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -152,6 +172,12 @@ export function TicketDashboard({ onOpenTicket }: TicketDashboardProps) {
           </button>
         </div>
 
+        <section className="sla-summary" aria-label="Ticket SLA summary">
+          <article><span>Total Tickets</span><strong>{slaSummary.total}</strong></article>
+          <article><span>Open Tickets</span><strong>{slaSummary.open}</strong></article>
+          <article><span>Overdue Tickets</span><strong>{slaSummary.overdue}</strong></article>
+        </section>
+
         {successMessage && (
           <p className="success-message" role="status" aria-live="polite">
             {successMessage}
@@ -178,7 +204,10 @@ export function TicketDashboard({ onOpenTicket }: TicketDashboardProps) {
             <button
               type="button"
               className="secondary-button"
-              onClick={() => void loadTickets()}
+              onClick={() => {
+                void loadTickets()
+                void loadSummary()
+              }}
               disabled={loading}
             >
               {loading ? 'Refreshing...' : 'Refresh'}

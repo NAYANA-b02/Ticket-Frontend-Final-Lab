@@ -2,6 +2,8 @@ export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed'
 
 export type TicketPriority = 'low' | 'medium' | 'high' | 'urgent'
 
+export type SlaStatus = 'available' | 'overdue' | 'unavailable'
+
 export interface Ticket {
   id: number
   title: string
@@ -11,6 +13,8 @@ export interface Ticket {
   user_id: number
   created_at: string
   updated_at: string
+  sla_due_at: string | null
+  sla_status: SlaStatus
 }
 
 export interface TicketCreateRequest {

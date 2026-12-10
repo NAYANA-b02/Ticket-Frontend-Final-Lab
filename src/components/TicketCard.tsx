@@ -54,6 +54,12 @@ export const TicketCard = memo(function TicketCard({
       </div>
       <h3>{ticket.title}</h3>
       <p className="ticket-description">{ticket.description}</p>
+      {ticket.sla_status === 'overdue' && (
+        <p className="sla-overdue" role="status">Overdue</p>
+      )}
+      {ticket.sla_status === 'unavailable' && (
+        <p className="sla-unavailable">SLA unavailable</p>
+      )}
       <div className="ticket-meta">
         <span>{ownerName ?? `User #${ticket.user_id}`}</span>
         <span>Created {formatDate(ticket.created_at)}</span>

@@ -11,6 +11,25 @@ import type {
   UserListResponse,
 } from '../types/ticket'
 
+export interface SlaSummary {
+  total: number
+  open: number
+  overdue: number
+}
+
+export interface SlaConfiguration {
+  priority: TicketPriority
+  duration_hours: number
+  updated_at: string
+}
+
+export interface SlaConfigurationUpdate {
+  urgent: number
+  high: number
+  medium: number
+  low: number
+}
+
 function encodePathIdentifier(identifier: number): string {
   return encodeURIComponent(String(identifier))
 }
@@ -111,4 +130,33 @@ export function createComment(
       body: payload,
     },
   )
+}
+
+function authHeaders(token?: string): Record<string, string> | undefined {
+  return token ? { Authorization: `Bearer ${token}` } : undefined
+}
+
+export function getSlaSummary(token?: string): Promise<SlaSummary> {
+  return apiRequest<SlaSummary>('/sla/summary', {
+    method: 'GET',
+    headers: authHeaders(token),
+  })
+}
+
+export function getSlaConfigurations(token?: string): Promise<SlaConfiguration[]> {
+  return apiRequest<SlaConfiguration[]>('/sla/configurations', {
+    method: 'GET',
+    headers: authHeaders(token),
+  })
+}
+
+export function updateSlaConfigurations(
+  payload: SlaConfigurationUpdate,
+  token?: string,
+): Promise<SlaConfiguration[]> {
+  return apiRequest<SlaConfiguration[]>('/sla/configurations', {
+    method: 'PUT',
+    headers: authHeaders(token),
+    body: payload,
+  })
 }
